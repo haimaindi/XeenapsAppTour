@@ -313,7 +313,15 @@ export const GuidedTourProvider: React.FC<{ children: React.ReactNode }> = ({
         ...(origin.returnRoute ? { returnRoute: origin.returnRoute } : {}),
       });
     }
-    if (origin?.returnRoute && origin.returnRoute !== location.pathname) {
+    const normalizedReturnRoute = origin?.returnRoute
+      ? origin.returnRoute === '/'
+        ? '/'
+        : origin.returnRoute.replace(/\/+$/, '')
+      : '';
+    const normalizedCurrentPath =
+      location.pathname === '/' ? '/' : location.pathname.replace(/\/+$/, '');
+
+    if (origin?.returnRoute && normalizedReturnRoute !== normalizedCurrentPath) {
       navigate(origin.returnRoute, { replace: true });
     }
     if (typeof window !== 'undefined') {

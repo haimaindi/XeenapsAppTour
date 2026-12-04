@@ -40,6 +40,7 @@ import { isItemViewerSupported, ViewerKind } from '@logic/utils/viewerSourceUtil
 import { PARAPHRASE_STYLE_OPTIONS } from '@logic/services/quoteParaphraseService';
 import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { CitationModal } from '@modules/library/components/CitationModal';
 import {
   FormAutoTextarea,
@@ -89,8 +90,7 @@ export const ResearchReferenceNotesPage: React.FC<
   const location = useLocation();
   const routeState = (location.state as ReferenceNotesRouteState | null) || null;
 
-  const { isActive: isTourOpen, activeTourId, reopenHubRequest, clearReopenHubRequest } =
-    useGuidedTour();
+  const { isActive: isTourOpen, activeTourId } = useGuidedTour();
   useRouteTourStarter(RESEARCH_REF_NOTES_TOUR_IDS);
 
   const isTourDemo = Boolean(
@@ -101,6 +101,7 @@ export const ResearchReferenceNotesPage: React.FC<
   const isDemoMode = isDemoResearchId(id) || isTourDemo;
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('research', () => setIsTourHubOpen(true));
 
   const [project, setProject] = useState<TracerProject | null>(() => {
     if (isDemoResearchId(id)) return DEMO_RESEARCH_PRIMARY;
@@ -166,17 +167,6 @@ export const ResearchReferenceNotesPage: React.FC<
     ignoreNext: false,
     timer: null,
   });
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'research' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   // Hydrate project & reference if needed
   useEffect(() => {

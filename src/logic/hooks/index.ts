@@ -6,4 +6,5 @@ export * from './useTypewriter';
 export * from './useGameLoaderState';
 export * from './useSmartDropdownPosition';
 export * from './usePinchZoom';
+export * from './useReopenTourHub';
 

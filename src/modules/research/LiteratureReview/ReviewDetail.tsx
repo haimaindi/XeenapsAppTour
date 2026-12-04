@@ -30,6 +30,7 @@ import {
 } from '@logic/utils/reviewCitationFileParser';
 import { useUnsavedChangesGuard } from '@logic/hooks/useUnsavedChangesGuard';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { FormPageContainer, FormStickyHeader } from '@ui/components/common/FormComponents';
 import { StandardButton } from '@ui/components/common/ButtonComponents';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
@@ -118,6 +119,7 @@ export const ReviewDetail: React.FC<ReviewDetailProps> = () => {
   useRouteTourStarter(REVIEW_WORKSPACE_TOUR_IDS);
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('literature-review', () => setIsTourHubOpen(true));
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('screening');
   const [isLoading, setIsLoading] = useState(!isDemoMode);
   const [isSavingWorkspace, setIsSavingWorkspace] = useState(false);

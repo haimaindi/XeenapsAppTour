@@ -66,9 +66,11 @@ export const ModuleTourHubModal: React.FC<ModuleTourHubModalProps> = ({
     });
   };
 
-  const completedCount = moduleCatalog.sections.filter(
-    (s) => s.isAvailable && isTourCompleted(s.tourId)
+  const availableSections = moduleCatalog.sections.filter((s) => s.isAvailable);
+  const completedCount = availableSections.filter((s) =>
+    isTourCompleted(s.tourId)
   ).length;
+  const totalAvailableCount = availableSections.length || moduleCatalog.sections.length;
 
   const modalContent = (
     <div
@@ -93,12 +95,15 @@ export const ModuleTourHubModal: React.FC<ModuleTourHubModalProps> = ({
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
               {moduleCatalog.subtitle} All tours run with safe offline demo data and return here upon Finish.
             </p>
-            <div className="flex items-center gap-2 text-xs text-slate-500 pt-0.5 tabular-nums">
-              <span>
-                {completedCount} of {moduleCatalog.sections.length} completed
+            <div className="flex flex-wrap items-center gap-2 text-xs pt-1 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+                <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>
+                  {completedCount} of {totalAvailableCount} completed
+                </span>
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{moduleCatalog.estimatedMinutes}</span>
+              <span className="text-slate-400" aria-hidden="true">·</span>
+              <span className="text-slate-500 font-medium">{moduleCatalog.estimatedMinutes}</span>
             </div>
           </div>
 

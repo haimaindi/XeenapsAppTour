@@ -56,8 +56,8 @@ import {
 } from './QuestionDraftStore';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { DEMO_QB_SAVED_QUESTIONS } from '@modules/library/libraryDemoFixtures';
 import { DEMO_LIBRARY_ITEMS } from '@modules/library/useLibraryTourDemo';
 import { QB_TOUR_IDS, useQuestionBankTourDemo } from './useQuestionBankTourDemo';
@@ -97,16 +97,9 @@ export const AllQuestion: React.FC<AllQuestionProps> = ({ items = [] }) => {
   const navigate = useNavigate();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(QB_TOUR_IDS);
+  useReopenTourHub('question-bank', () => setIsTourHubOpen(true));
   const tourDemo = useQuestionBankTourDemo();
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'question-bank') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   const [activeView, setActiveView] = useState<'all' | 'groups'>('all');
   const [openedGroup, setOpenedGroup] = useState<QuestionFolder | null>(null);

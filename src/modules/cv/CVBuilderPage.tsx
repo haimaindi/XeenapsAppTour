@@ -28,8 +28,8 @@ import {
 } from '@logic/services/cvStyleConfig';
 import { draftProfessionalStatementWithAi } from '@logic/services/CVAiService';
 import { showXeenapsToast } from '@logic/utils';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { useUnsavedChangesGuard } from '@logic/hooks/useUnsavedChangesGuard';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
@@ -80,10 +80,10 @@ export const CVBuilderPage: React.FC = () => {
   const isNew = !cvId || cvId === 'new';
   const isDemoRoute = isDemoCvId(cvId);
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(ALL_CV_TOUR_IDS);
   const tourDemo = useCvBuilderTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('cv-architect', () => setIsTourHubOpen(true));
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -137,13 +137,6 @@ export const CVBuilderPage: React.FC = () => {
   const [actToYear, setActToYear] = useState('');
 
   const [professionalStatement, setProfessionalStatement] = useState('');
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'cv-architect') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   const applySnapshotToState = useCallback((snap: CVConfigSnapshot) => {
     setDocumentTitle(snap.title);

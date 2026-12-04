@@ -19,6 +19,7 @@ import {
 } from '@logic/services/TracerService';
 import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import {
   showXeenapsDeleteConfirm,
   showXeenapsToast,
@@ -104,8 +105,6 @@ export const ResearchNoteEditorPage: React.FC = () => {
   const {
     isActive: isTourOpen,
     activeTourId,
-    reopenHubRequest,
-    clearReopenHubRequest,
   } = useGuidedTour();
   useRouteTourStarter(RESEARCH_NOTE_EDITOR_TOUR_IDS);
 
@@ -117,6 +116,7 @@ export const ResearchNoteEditorPage: React.FC = () => {
   const isDemoMode = isDemoResearchId(id) || isTourDemo;
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('research', () => setIsTourHubOpen(true));
 
   const [project, setProject] = useState<TracerProject | null>(() => {
     if (isDemoResearchId(id)) return DEMO_RESEARCH_PRIMARY;
@@ -178,17 +178,6 @@ export const ResearchNoteEditorPage: React.FC = () => {
     ignoreNext: false,
     timer: null,
   });
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'research' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   // Revoke staged blobs on unmount
   useEffect(() => {

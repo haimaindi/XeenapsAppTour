@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 // @ts-ignore
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { TOUR_MODULES_CATALOG } from '@logic/constants/tourCatalog';
 import { useGuidedTour } from '@logic/context/GuidedTourContext';
+import { normalizeTourRoutePath } from '@logic/hooks/useReopenTourHub';
 import { TourModuleCatalogItem } from '@logic/types';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import { StandardButton } from '@ui/components/common/ButtonComponents';
@@ -67,6 +68,7 @@ const renderModuleIcon = (hubId: string) => {
 
 export const AppTourHubPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const {
     isTourCompleted,
     resetTour,
@@ -80,6 +82,11 @@ export const AppTourHubPage: React.FC = () => {
   // Reopen the corresponding module's section list modal when returning from a finished section tour
   useEffect(() => {
     if (!reopenHubRequest?.hubId) return;
+    const requestedRoute = normalizeTourRoutePath(reopenHubRequest.returnRoute);
+    const currentRoute = normalizeTourRoutePath(location.pathname);
+    if (requestedRoute && requestedRoute !== currentRoute) {
+      return;
+    }
     const matched = TOUR_MODULES_CATALOG.find(
       (mod) => mod.hubId === reopenHubRequest.hubId
     );
@@ -87,7 +94,7 @@ export const AppTourHubPage: React.FC = () => {
       setActiveHubId(matched.hubId);
     }
     clearReopenHubRequest();
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   const progressSummary = useMemo(() => {
     let totalSections = 0;
@@ -148,8 +155,11 @@ export const AppTourHubPage: React.FC = () => {
           </div>
         </div>
 
-        <span className="order-2 md:ml-auto text-xs font-medium text-slate-500 tabular-nums shrink-0">
-          {progressSummary.completedSections} / {progressSummary.totalSections} Completed
+        <span className="order-2 md:ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold tabular-nums shrink-0">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>
+            {progressSummary.completedSections} / {progressSummary.totalSections} Completed
+          </span>
         </span>
       </div>
 
@@ -187,15 +197,18 @@ export const AppTourHubPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
                     <span>
                       {totalInModule} {totalInModule === 1 ? 'section' : 'sections'}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{mod.estimatedMinutes}</span>
                     <span aria-hidden="true">·</span>
-                    <span>
-                      {completedInModule}/{totalInModule} completed
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span>
+                        {completedInModule}/{totalInModule} completed
+                      </span>
                     </span>
                   </div>
                 </div>

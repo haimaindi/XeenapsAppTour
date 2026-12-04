@@ -31,8 +31,8 @@ import { SmartSearchBox } from '@ui/components/common/SearchComponents';
 import { CompactDropdown } from '@ui/components/common/FormComponents';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { ActivityCard } from './components/ActivityCard';
 import {
   ALL_ACTIVITIES_TOUR_IDS,
@@ -57,17 +57,10 @@ type SortMode = 'pinned_date_desc' | 'date_desc' | 'date_asc' | 'title_asc';
 const ActivityDirectory: React.FC = () => {
   const navigate = useNavigate();
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(ALL_ACTIVITIES_TOUR_IDS);
   const tourDemo = useActivitiesMainTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'activities') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useReopenTourHub('activities', () => setIsTourHubOpen(true));
 
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [totalCount, setTotalCount] = useState(0);

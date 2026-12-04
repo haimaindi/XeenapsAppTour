@@ -26,8 +26,8 @@ import {
   showXeenapsToast,
   XEENAPS_SWAL_CONFIG,
 } from '@logic/utils';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import {
@@ -161,16 +161,9 @@ export const PublicationDetailPage: React.FC = () => {
   const isDemoPub = isDemoPublicationId(publicationId);
 
   useRouteTourStarter(ALL_PUBLICATION_TOUR_IDS);
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   const tourDemo = usePublicationDetailTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'publication') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useReopenTourHub('publication', () => setIsTourHubOpen(true));
 
   const [existingPub, setExistingPub] = useState<PublicationItem | null>(
     isDemoPub

@@ -6,6 +6,7 @@ import { TeachingItem } from '@logic/types';
 import { fetchAllTeachingForReport } from '@logic/services/TeachingService';
 import { useAsyncWorkflow } from '@logic/hooks/useAsyncWorkflow';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { showXeenapsToast } from '@logic/utils/toastUtils';
 import { CardGridSkeleton } from '@ui/components/common/LoadingComponents';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
@@ -51,6 +52,7 @@ const TeachingReportPage: React.FC = () => {
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
 
   useRouteTourStarter(TEACHING_REPORT_TOUR_IDS);
+  useReopenTourHub('teaching', () => setIsTourHubOpen(true));
 
   const initialRange = useMemo(() => resolvePeriodPresetRange('last_6_months'), []);
   const [periodPreset, setPeriodPreset] =

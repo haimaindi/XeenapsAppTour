@@ -42,8 +42,8 @@ import { PdfRecommendationModal } from './components/PdfRecommendationModal';
 import { CompactActionMenu, CompactActionMenuItem } from './components/CompactActionMenu';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { FIND_LIT_TOUR_IDS, useFindLiteratureTourDemo } from './useFindLiteratureTourDemo';
 
 type SearchModeType = 'standard' | 'pico' | 'peo' | 'spider';
@@ -82,8 +82,8 @@ export const AcademicSearchSandboxMain: React.FC = () => {
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(FIND_LIT_TOUR_IDS);
+  useReopenTourHub('find-literature', () => setIsTourHubOpen(true));
   const tourDemo = useFindLiteratureTourDemo();
 
   useEffect(() => {
@@ -94,13 +94,6 @@ export const AcademicSearchSandboxMain: React.FC = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'find-literature') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   // Navigation Tabs: Search vs Saved Literature
   const [activeTab, setActiveTab] = useState<'search' | 'saved'>('search');

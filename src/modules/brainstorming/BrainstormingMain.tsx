@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // @ts-ignore
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowTopRightOnSquareIcon,
   PlusIcon,
@@ -17,8 +17,8 @@ import { showXeenapsDeleteConfirm, showXeenapsToast } from '@logic/utils';
 import { CompactDropdown } from '@ui/components/common/FormComponents';
 import { SmartSearchBox } from '@ui/components/common/SearchComponents';
 import { useModuleEntranceReady } from '@ui/components/common/loaders';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import {
@@ -37,8 +37,6 @@ type SortMode = 'newest' | 'oldest' | 'title_asc';
 
 export const BrainstormingMain: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(BRAINSTORMING_MAIN_TOUR_IDS);
   const tourDemo = useBrainstormingMainTourDemo();
 
@@ -48,17 +46,7 @@ export const BrainstormingMain: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [hasInitialFetchDone, setHasInitialFetchDone] = useState<boolean>(false);
   const [isTourHubOpen, setIsTourHubOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'brainstorming' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest, location.pathname]);
+  useReopenTourHub('brainstorming', () => setIsTourHubOpen(true));
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');

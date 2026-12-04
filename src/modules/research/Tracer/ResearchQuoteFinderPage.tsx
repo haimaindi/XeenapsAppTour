@@ -33,6 +33,7 @@ import {
 } from '@logic/types';
 import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { useGameLoaderState } from '@logic/hooks/useGameLoaderState';
 import { formatUserSafeAiError } from '@logic/utils/aiErrorUtils';
 import { showXeenapsToast } from '@logic/utils/toastUtils';
@@ -80,8 +81,6 @@ export const ResearchQuoteFinderPage: React.FC<ResearchQuoteFinderPageProps> = (
   const {
     isActive: isTourOpen,
     activeTourId,
-    reopenHubRequest,
-    clearReopenHubRequest,
   } = useGuidedTour();
   useRouteTourStarter(RESEARCH_QUOTE_FINDER_TOUR_IDS);
 
@@ -93,6 +92,7 @@ export const ResearchQuoteFinderPage: React.FC<ResearchQuoteFinderPageProps> = (
   const isDemoMode = isDemoResearchId(id) || isTourDemo;
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('research', () => setIsTourHubOpen(true));
   const gameLoader = useGameLoaderState('flappy');
 
   const [project, setProject] = useState<TracerProject | null>(() => {
@@ -184,17 +184,6 @@ export const ResearchQuoteFinderPage: React.FC<ResearchQuoteFinderPageProps> = (
       document.removeEventListener('keydown', handleEsc);
     };
   }, [isRefDropdownOpen]);
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'research' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   // Hydrate project and attached references
   useEffect(() => {

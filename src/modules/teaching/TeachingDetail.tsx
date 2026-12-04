@@ -22,6 +22,7 @@ import {
 } from '@logic/services/TeachingService';
 import { fetchProfileDefaultsCached } from '@logic/services/ProfileSupabaseService';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import {
   getCurrentDeviceDate,
   showXeenapsDeleteConfirm,
@@ -213,6 +214,7 @@ export const TeachingDetail: React.FC = () => {
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
 
   useRouteTourStarter(TEACHING_WORKSPACE_TOUR_IDS);
+  useReopenTourHub('teaching', () => setIsTourHubOpen(true));
 
   const isEditMode = !isDemoMode && Boolean(sessionId && sessionId !== 'new');
   const baselineStorageKey = getBaselineStorageKey(sessionId || 'new');

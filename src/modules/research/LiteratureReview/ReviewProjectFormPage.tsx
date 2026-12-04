@@ -5,8 +5,8 @@ import { Save, RotateCcw } from 'lucide-react';
 import { ReviewProject, ReviewProjectStatus, ReviewProjectType } from '@logic/types';
 import { CITATION_STYLE_OPTIONS } from '@logic/services/csl/cslDefinitions';
 import { getReviewProjectById, saveReviewProject } from '@logic/services/ReviewService';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { useUnsavedChangesGuard } from '@logic/hooks/useUnsavedChangesGuard';
 import { showXeenapsToast } from '@logic/utils/toastUtils';
 import {
@@ -80,20 +80,9 @@ export const ReviewProjectFormPage: React.FC = () => {
   const isEditing = Boolean(id);
   const isDemoMode = isDemoReviewId(id);
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(REVIEW_PROTOCOL_TOUR_IDS);
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'literature-review' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
+  useReopenTourHub('literature-review', () => setIsTourHubOpen(true));
 
   const [isLoading, setIsLoading] = useState(isEditing && !isDemoMode);
   const [isSaving, setIsSaving] = useState(false);

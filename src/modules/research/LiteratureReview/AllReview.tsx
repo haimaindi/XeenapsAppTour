@@ -22,6 +22,7 @@ import { StandardButton } from '@ui/components/common/ButtonComponents';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import {
   REVIEW_DIRECTORY_TOUR_IDS,
   useReviewDirectoryTourDemo,
@@ -36,6 +37,7 @@ export const AllReview: React.FC = () => {
   useRouteTourStarter(REVIEW_DIRECTORY_TOUR_IDS);
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('literature-review', () => setIsTourHubOpen(true));
 
   const [projects, setProjects] = useState<ReviewProject[]>([]);
   const [hasMore, setHasMore] = useState(false);

@@ -18,8 +18,8 @@ import { SmartSearchBox } from '@ui/components/common/SearchComponents';
 import { CompactDropdown } from '@ui/components/common/FormComponents';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { PublicationCitationModal } from './components/PublicationCitationModal';
 import {
   ALL_PUBLICATION_TOUR_IDS,
@@ -44,17 +44,10 @@ type SortMode = 'newest' | 'oldest' | 'year_desc' | 'title_asc';
 const PublicationDirectory: React.FC = () => {
   const navigate = useNavigate();
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
-  useRouteTourStarter(ALL_PUBLICATION_TOUR_IDS);
-  const tourDemo = usePublicationMainTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'publication') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useRouteTourStarter(ALL_PUBLICATION_TOUR_IDS);
+  useReopenTourHub('publication', () => setIsTourHubOpen(true));
+  const tourDemo = usePublicationMainTourDemo();
 
   const [publications, setPublications] = useState<PublicationItem[]>([]);
   const [hasMore, setHasMore] = useState<boolean>(false);

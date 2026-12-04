@@ -24,8 +24,8 @@ import {
   saveTracerProject,
 } from '@logic/services/TracerService';
 import { fetchProfileDefaultsCached } from '@logic/services/ProfileSupabaseService';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import {
   showXeenapsDeleteConfirm,
   showXeenapsToast,
@@ -164,7 +164,6 @@ export const TracerDetail: React.FC<TracerDetailProps> = ({
   const location = useLocation();
   const routeState = (location.state as TracerDetailRouteState | null) || null;
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(RESEARCH_DETAIL_TOUR_IDS);
   const tourDemo = useResearchDetailTourDemo();
 
@@ -173,6 +172,7 @@ export const TracerDetail: React.FC<TracerDetailProps> = ({
   const isEditMode = Boolean(id && id !== 'new');
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('research', () => setIsTourHubOpen(true));
 
   const [activeTab, setActiveTab] = useState<ResearchWorkspaceTab>(() => {
     if (routeState?.reopenReference) return 'references';
@@ -232,17 +232,6 @@ export const TracerDetail: React.FC<TracerDetailProps> = ({
     ignoreNext: false,
     timer: null,
   });
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'research' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   // Listen to Research Tour prepare events for automatic tab switching
   useEffect(() => {

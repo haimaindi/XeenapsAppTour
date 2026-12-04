@@ -88,8 +88,8 @@ import AddToFolderModal from './components/AddToFolderModal';
 import FolderLibraryPickerModal from './components/FolderLibraryPickerModal';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { FOLDER_TOUR_IDS, useFolderTourDemo } from './useFolderTourDemo';
 
 const LibraryDetailView = lazyWithRetry(() => import('./LibraryDetailView'));
@@ -183,8 +183,8 @@ const FoldersMain: React.FC<FoldersMainProps> = ({
     typeof window !== 'undefined' ? window.innerWidth < 1024 : false
   );
 
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(FOLDER_TOUR_IDS);
+  useReopenTourHub('folders', () => setIsTourHubOpen(true));
   const tourDemo = useFolderTourDemo();
 
   useEffect(() => {
@@ -192,13 +192,6 @@ const FoldersMain: React.FC<FoldersMainProps> = ({
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'folders') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   const itemsPerPage = getPageFetchLimit('Library');
   const filters: ('All' | LibraryType)[] = [

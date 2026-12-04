@@ -23,8 +23,8 @@ import {
 import { showXeenapsDeleteConfirm, showXeenapsToast } from '@logic/utils';
 import { useSmartDropdownPosition } from '@logic/hooks';
 import { UI_TOKENS } from '@ui/styles/tokens';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import { useModuleEntranceReady } from '@ui/components/common/loaders';
@@ -68,10 +68,10 @@ export const NotebookMain: React.FC<{
   const effectiveCollectionId = (routeCollectionId || propCollectionId || '').trim();
   const isLibraryScoped = Boolean(effectiveCollectionId);
   const isDemoItem = isDemoLibraryId(effectiveCollectionId);
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(ALL_NOTEBOOK_TOUR_IDS);
   const tourDemo = useNotebookTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('notebook', () => setIsTourHubOpen(true));
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -82,13 +82,6 @@ export const NotebookMain: React.FC<{
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'notebook') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   const returnMetaRef = useRef<{
     returnPath?: string;

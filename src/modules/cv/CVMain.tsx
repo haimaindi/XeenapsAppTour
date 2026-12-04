@@ -22,8 +22,8 @@ import {
 } from '@logic/services/cvStyleConfig';
 import { formatUserDate, showXeenapsDeleteConfirm, showXeenapsToast } from '@logic/utils';
 import { lazyWithRetry } from '@logic/utils/lazyWithRetry';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { GlobalAppLoader } from '@ui/components/common/LoadingComponents';
 import { SmartSearchBox } from '@ui/components/common/SearchComponents';
 import { FormDropdown } from '@ui/components/common/FormComponents';
@@ -44,23 +44,16 @@ const TEMPLATE_FILTER_OPTIONS = [
 
 const CVDirectory: React.FC = () => {
   const navigate = useNavigate();
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(ALL_CV_TOUR_IDS);
   const tourDemo = useCvDirectoryTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('cv-architect', () => setIsTourHubOpen(true));
 
   const [cvList, setCvList] = useState<CVDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [templateFilter, setTemplateFilter] = useState('All Templates');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'cv-architect') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
 
   const loadCVs = useCallback(async () => {
     setIsLoading(true);

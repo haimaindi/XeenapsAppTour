@@ -8,6 +8,7 @@ import {
   saveTeachingItem,
 } from '@logic/services/TeachingService';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { showXeenapsToast } from '@logic/utils';
 import {
   FormContentArea,
@@ -60,6 +61,7 @@ export const TeachingVault: React.FC = () => {
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
 
   useRouteTourStarter(TEACHING_WORKSPACE_TOUR_IDS);
+  useReopenTourHub('teaching', () => setIsTourHubOpen(true));
 
   const [session, setSession] = useState<TeachingItem | null>(
     isDemoMode ? tourDemo.demoSession : routeState?.item || null

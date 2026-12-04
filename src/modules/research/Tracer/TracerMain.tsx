@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // @ts-ignore
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { TracerProject } from '@logic/types';
 import {
   deleteTracerProject,
   fetchTracerProjectsPaginatedLookahead,
 } from '@logic/services/TracerService';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { showXeenapsDeleteConfirm, showXeenapsToast } from '@logic/utils';
 import { DropdownOption, FormDropdown } from '@ui/components/common/FormComponents';
 import { SmartSearchBox } from '@ui/components/common/SearchComponents';
@@ -38,12 +38,11 @@ const SORT_OPTIONS: DropdownOption[] = [
 
 export const TracerMain: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(RESEARCH_MAIN_TOUR_IDS);
   const tourDemo = useResearchMainTourDemo();
 
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
+  useReopenTourHub('research', () => setIsTourHubOpen(true));
 
   const [projects, setProjects] = useState<TracerProject[]>([]);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -55,17 +54,6 @@ export const TracerMain: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [sortMode, setSortMode] = useState<SortMode>('newest');
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'research' &&
-      (!reopenHubRequest.returnRoute ||
-        reopenHubRequest.returnRoute === location.pathname)
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, location.pathname, clearReopenHubRequest]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

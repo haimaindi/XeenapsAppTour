@@ -16,8 +16,8 @@ import {
   fetchTeachingPaginatedLookahead,
 } from '@logic/services/TeachingService';
 import { useAsyncWorkflow } from '@logic/hooks/useAsyncWorkflow';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { showXeenapsDeleteConfirm } from '@logic/utils/confirmUtils';
 import { showXeenapsToast } from '@logic/utils/toastUtils';
 import { lazyWithRetry } from '@logic/utils/lazyWithRetry';
@@ -79,18 +79,11 @@ const TABLE_PAGE_LIMIT = 25;
 const TeachingDashboard: React.FC = () => {
   const navigate = useNavigate();
   const workflow = useAsyncWorkflow(30000);
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
 
   useRouteTourStarter(TEACHING_DIRECTORY_TOUR_IDS);
   const tourDemo = useTeachingMainTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'teaching') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useReopenTourHub('teaching', () => setIsTourHubOpen(true));
 
   const [viewMode, setViewMode] = useState<'calendar' | 'table'>('calendar');
   const [selectedMonth, setSelectedMonth] = useState(() => new Date());

@@ -27,8 +27,8 @@ import {
   XEENAPS_SWAL_CONFIG,
 } from '@logic/utils';
 import Swal from 'sweetalert2';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
 import {
@@ -147,16 +147,9 @@ export const ActivityDetailPage: React.FC = () => {
   const isDemoAct = isDemoActivityId(activityId);
 
   useRouteTourStarter(ALL_ACTIVITIES_TOUR_IDS);
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   const tourDemo = useActivitiesDetailTourDemo();
   const [isTourHubOpen, setIsTourHubOpen] = useState(false);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'activities') {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useReopenTourHub('activities', () => setIsTourHubOpen(true));
 
   const [existingActivity, setExistingActivity] = useState<ActivityItem | null>(
     isDemoAct ? DEMO_ACTIVITY_PRIMARY : routeState?.activity || null

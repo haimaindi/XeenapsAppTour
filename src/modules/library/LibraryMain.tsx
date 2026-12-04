@@ -59,8 +59,8 @@ import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import LibraryTourHubModal from './components/LibraryTourHubModal';
 import { useLibraryTourDemo } from './useLibraryTourDemo';
 import { LIBRARY_TOUR_SECTIONS } from './libraryTour';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { showXeenapsAlert } from '@logic/utils/swalUtils';
 import { showXeenapsDeleteConfirm } from '@logic/utils/confirmUtils';
 import { showXeenapsToast } from '@logic/utils/toastUtils';
@@ -119,7 +119,6 @@ const LibraryMain: React.FC<LibraryMainProps> = ({ items, isLoading: isGlobalLoa
   const [showTourHub, setShowTourHub] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const tourDemo = useLibraryTourDemo();
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   const libraryMainTourIds = useMemo(
     () =>
       LIBRARY_TOUR_SECTIONS.map((s) => s.tourId).filter(
@@ -131,13 +130,7 @@ const LibraryMain: React.FC<LibraryMainProps> = ({ items, isLoading: isGlobalLoa
     []
   );
   useRouteTourStarter(libraryMainTourIds);
-
-  useEffect(() => {
-    if (reopenHubRequest?.hubId === 'library') {
-      setShowTourHub(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest]);
+  useReopenTourHub('library', () => setShowTourHub(true));
   
   const [selectedItem, setSelectedItem] = useState<LibraryItem | null>(null);
   const [autoOpenPerformance, setAutoOpenPerformance] = useState<boolean>(

@@ -57,9 +57,9 @@ import {
   BRAINSTORMING_DETAIL_TOUR_IDS,
   useBrainstormingDetailTourDemo,
 } from './useBrainstormingTourDemo';
-import { useGuidedTour } from '@logic/context/GuidedTourContext';
 import { useGameLoaderState } from '@logic/hooks';
 import { useRouteTourStarter } from '@logic/hooks/useRouteTourStarter';
+import { useReopenTourHub } from '@logic/hooks/useReopenTourHub';
 import { FullscreenGameLoader } from '@ui/components/common/loaders';
 import TourTriggerButton from '@ui/components/common/TourTriggerButton';
 import ModuleTourHubModal from '@ui/components/common/ModuleTourHubModal';
@@ -170,7 +170,6 @@ export const BrainstormingDetail: React.FC<BrainstormingDetailProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const routeState = (location.state as BrainstormingRouteState | null) || null;
-  const { reopenHubRequest, clearReopenHubRequest } = useGuidedTour();
   useRouteTourStarter(BRAINSTORMING_DETAIL_TOUR_IDS);
   const detailTourDemo = useBrainstormingDetailTourDemo();
   const gameLoader = useGameLoaderState('flappy');
@@ -216,16 +215,7 @@ export const BrainstormingDetail: React.FC<BrainstormingDetailProps> = ({
   const [isFetchingRefs, setIsFetchingRefs] = useState<boolean>(false);
   const [isPromoting, setIsPromoting] = useState<boolean>(false);
   const [isTourHubOpen, setIsTourHubOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (
-      reopenHubRequest?.hubId === 'brainstorming' &&
-      reopenHubRequest.returnRoute === location.pathname
-    ) {
-      setIsTourHubOpen(true);
-      clearReopenHubRequest();
-    }
-  }, [reopenHubRequest, clearReopenHubRequest, location.pathname]);
+  useReopenTourHub('brainstorming', () => setIsTourHubOpen(true));
 
   useEffect(() => {
     return () => {
